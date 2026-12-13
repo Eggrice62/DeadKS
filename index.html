@@ -186,7 +186,10 @@
   #fr .go .pg b { display:block; height:100%; width:0; background:#fff; transition:width .25s; }
   #fr .go.loading { cursor:progress; filter:saturate(.85); }
   #fr .go.loading .pg { display:block; }
-  #fr .go.loading span, #fr .go.loading small { margin-bottom:6px; font-variant-numeric:tabular-nums; }
+  #fr .go span, #fr .go small { white-space:nowrap; }
+  #fr .go.loading { gap:12px; }
+  #fr .go.loading span { font-size:22px; margin-bottom:6px; font-variant-numeric:tabular-nums; }
+  #fr .go.loading small { font-size:14px; margin-bottom:6px; font-variant-numeric:tabular-nums; }
   #fr .go.ready { animation:gopulse 1s ease-in-out infinite; }
   @keyframes gopulse { 50% { filter:brightness(1.18); } }
   #net { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(20,22,28,.78); color:#fff; padding:4px 14px; border-radius:999px; font:12px "Malgun Gothic",system-ui,sans-serif; pointer-events:none; white-space:nowrap; }
@@ -3118,11 +3121,11 @@ async function frGoField() {
 async function frPreloadMap() {
   if (!viewer.world) viewer.world = new OF.GameWorld(viewer);
   const W = viewer.world, N = OF.NET, b0 = N.bytes, mb = x => Math.round(x / 1e6);
-  GO.state = 'loading'; goUi('필드 준비 중 0%', `0 / ${mb(MAP_BYTES)} MB`, 0);
+  GO.state = 'loading'; goUi('필드 준비 0%', `0/${mb(MAP_BYTES)}MB`, 0);
   const tick = () => {
     if (GO.state !== 'loading') return;
     const got = Math.max(0, N.bytes - b0), f = Math.min(0.99, got / MAP_BYTES);
-    goUi(`필드 준비 중 ${Math.floor(f * 100)}%`, `${mb(Math.min(got, MAP_BYTES))} / ${mb(MAP_BYTES)} MB`, f);
+    goUi(`필드 준비 ${Math.floor(f * 100)}%`, `${mb(Math.min(got, MAP_BYTES))}/${mb(MAP_BYTES)}MB`, f);
   };
   N.addEventListener('progress', tick);
   try {
