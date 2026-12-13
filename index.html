@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OverField 피팅룸 v30</title>
+<title>OverField 피팅룸 v31</title>
 <!--
   OverField GLB 조합 뷰어 (단일 파일) v3
   - 구조:  [CORE] 렌더링·에셋·아바타(슬롯)·애니메이션·무기 부착  <script id="of-core">
@@ -183,14 +183,70 @@
   #fr .go small[hidden] { display:none; }
   #net { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(20,22,28,.78); color:#fff; padding:4px 14px; border-radius:999px; font:12px "Malgun Gothic",system-ui,sans-serif; pointer-events:none; white-space:nowrap; }
   #net[hidden] { display:none; }
-  #bgm { position:fixed; left:12px; bottom:12px; z-index:40; display:flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; background:rgba(20,22,28,.72); color:#fff; border-radius:999px; font:12px "Malgun Gothic",system-ui,sans-serif; backdrop-filter:blur(4px); opacity:.8; transition:opacity .2s; }
+  #bgm { position:fixed; left:12px; bottom:12px; z-index:56; display:flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; background:rgba(20,22,28,.72); color:#fff; border-radius:999px; font:12px "Malgun Gothic",system-ui,sans-serif; backdrop-filter:blur(4px); opacity:.8; transition:opacity .2s; }
   #bgm:hover { opacity:1; }
   #bgm[hidden] { display:none; }
   body:not(.fr-mode):not(.gm-mode):not(.web) #bgm { left:312px; }
   #bgm button { width:26px; height:26px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; cursor:pointer; font-size:12px; line-height:26px; }
   #bgm button:hover { background:rgba(255,255,255,.3); }
+  #bgm button.on { background:#2bc5a0; }
   #bgm .t { width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bgm input[type=range] { width:64px; padding:0; border:0; background:none; }
+  /* v31 로딩 화면: 처음 접속(불투명) · 필드/피팅룸/프론티어 전환(어둡게 덮기) */
+  #loader { position:fixed; inset:0; z-index:55; display:flex; align-items:center; justify-content:center; background:#0d0e12; color:#fff; font:14px "Malgun Gothic",system-ui,sans-serif; transition:opacity .35s; }
+  #loader.dim { background:rgba(8,9,12,.86); backdrop-filter:blur(6px); }
+  #loader.out { opacity:0; pointer-events:none; }
+  #loader[hidden] { display:none; }
+  #loader .ld-box { text-align:center; min-width:320px; }
+  #loader .ld-spin { width:46px; height:46px; margin:0 auto 18px; border-radius:50%; border:4px solid rgba(255,255,255,.15); border-top-color:#2bc5a0; animation:ldspin 1s linear infinite; }
+  #loader.err .ld-spin, #loader.err .ld-bar { display:none; }
+  @keyframes ldspin { to { transform:rotate(360deg) } }
+  #loader .ld-t { font-size:20px; font-weight:bold; letter-spacing:.5px; }
+  #loader .ld-s { margin-top:8px; color:#aab; min-height:1.4em; font-variant-numeric:tabular-nums; }
+  #loader .ld-bar { width:320px; height:4px; margin:12px auto 0; background:rgba(255,255,255,.12); border-radius:2px; overflow:hidden; }
+  #loader .ld-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#2b8de0,#2bc5a0); transition:width .2s; }
+  #loader .ld-hint { margin-top:14px; color:#8a8f9c; font-size:12px; min-height:1.2em; white-space:pre-line; word-break:break-all; }
+  #loader button { width:auto; margin-top:16px; padding:8px 20px; border-radius:6px; background:#2b8de0; color:#fff; border:0; cursor:pointer; font-size:14px; }
+  #loader button[hidden] { display:none; }
+  /* v31 프론티어 선택 (게임 探索员选择 카드 화면 재현, 기준 1920×1080 · --s 배율) */
+  #fx { position:fixed; inset:0; z-index:30; --s:1; overflow:hidden; color:#333; font-family:"Malgun Gothic",system-ui,sans-serif; user-select:none;
+        background:linear-gradient(115deg,#f5f6f8 0%,#e8eaee 44%,#eef0f3 44.2%,#dde0e5 100%); }
+  #fx[hidden] { display:none; }
+  #fx .fx-bg { position:absolute; inset:0; pointer-events:none; background:
+      linear-gradient(62deg, transparent 0 60%, rgba(255,255,255,.55) 60% 69%, transparent 69.2%),
+      linear-gradient(148deg, transparent 0 22%, rgba(255,255,255,.4) 22% 27%, transparent 27.2%),
+      linear-gradient(28deg, transparent 0 78%, rgba(205,210,218,.35) 78% 100%); }
+  #fx .fx-head { position:absolute; left:calc(46px*var(--s)); top:calc(34px*var(--s)); display:flex; align-items:center; gap:calc(24px*var(--s)); }
+  #fx .fx-back { width:calc(64px*var(--s)); height:calc(64px*var(--s)); padding:0; border:0; background:none; color:#444; font-size:calc(48px*var(--s)); line-height:1; cursor:pointer; }
+  #fx .fx-back:hover { color:#000; }
+  #fx .fx-sep { width:calc(4px*var(--s)); height:calc(58px*var(--s)); background:#333; }
+  #fx .fx-ico { width:calc(50px*var(--s)); height:calc(50px*var(--s)); border:calc(3px*var(--s)) solid #333; box-sizing:border-box; overflow:hidden; }
+  #fx .fx-ico svg { width:100%; height:100%; display:block; }
+  #fx .fx-title b { display:block; font-size:calc(38px*var(--s)); letter-spacing:calc(2px*var(--s)); color:#333; line-height:1.1; }
+  #fx .fx-title small { display:block; font-size:calc(13px*var(--s)); color:#555; }
+  #fx .fx-line { position:absolute; left:calc(130px*var(--s)); right:calc(270px*var(--s)); top:calc(155px*var(--s)); height:1px; background:rgba(0,0,0,.13); }
+  #fx .fx-conf { position:absolute; right:calc(76px*var(--s)); top:calc(122px*var(--s)); color:#fff; font-size:calc(30px*var(--s)); letter-spacing:calc(1px*var(--s)); text-shadow:0 1px 3px rgba(0,0,0,.18); }
+  #fx .fx-grid { position:absolute; left:0; right:0; top:calc(196px*var(--s)); bottom:calc(76px*var(--s)); padding:calc(6px*var(--s)) calc(80px*var(--s)); box-sizing:border-box;
+        display:grid; grid-auto-flow:column; grid-template-rows:repeat(3, calc(233px*var(--s))); grid-auto-columns:calc(493px*var(--s)); gap:calc(22px*var(--s)) calc(42px*var(--s));
+        overflow-x:auto; overflow-y:hidden; scrollbar-width:none; align-content:start; }
+  #fx .fx-grid::-webkit-scrollbar { display:none; }
+  #fx .fx-card { position:relative; overflow:hidden; background:#fff; border-radius:calc(3px*var(--s)); box-shadow:0 calc(6px*var(--s)) calc(14px*var(--s)) rgba(0,0,0,.14); cursor:pointer; transition:transform .15s, box-shadow .15s; }
+  #fx .fx-card:hover { transform:translateY(calc(-4px*var(--s))); box-shadow:0 calc(12px*var(--s)) calc(22px*var(--s)) rgba(0,0,0,.2); }
+  #fx .fx-card .art { position:absolute; inset:0; background:right center/cover no-repeat; }
+  #fx .fx-card .wash { position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.9) 24%, rgba(255,255,255,.35) 44%, rgba(255,255,255,0) 58%); }
+  #fx .fx-card.noart { background:linear-gradient(118deg, #fff 0 38%, color-mix(in srgb, var(--tc, #c8ccd4) 50%, #fff) 100%); }
+  #fx .fx-card.noart .wash { display:none; }
+  #fx .fx-card.noart::after { content:'NO IMAGE'; position:absolute; right:calc(24px*var(--s)); bottom:calc(18px*var(--s)); font-size:calc(14px*var(--s)); letter-spacing:calc(3px*var(--s)); color:rgba(0,0,0,.25); }
+  #fx .fx-card .bar { position:absolute; left:0; top:0; bottom:0; width:calc(7px*var(--s)); background:var(--ac, #ff8a3d); }
+  #fx .fx-card .nm { position:absolute; left:calc(30px*var(--s)); top:calc(38px*var(--s)); font:900 calc(54px*var(--s))/1 "Noto Serif KR","Batang","바탕","Times New Roman",serif; color:#2b2b2b; white-space:nowrap; text-shadow:0 0 calc(8px*var(--s)) rgba(255,255,255,.95); }
+  #fx .fx-card.long .nm { font-size:calc(40px*var(--s)); top:calc(48px*var(--s)); }
+  #fx .fx-card .en { position:absolute; left:calc(31px*var(--s)); top:calc(104px*var(--s)); font-size:calc(15px*var(--s)); color:#999; letter-spacing:calc(1.5px*var(--s)); text-shadow:0 0 calc(6px*var(--s)) #fff; }
+  #fx .fx-card .ex { position:absolute; left:calc(31px*var(--s)); top:calc(128px*var(--s)); font-size:calc(14px*var(--s)); color:#c0397a; }
+  #fx .fx-card.on { box-shadow:0 0 0 calc(4px*var(--s)) var(--ac, #ff8a3d), 0 calc(8px*var(--s)) calc(18px*var(--s)) rgba(0,0,0,.2); }
+  #fx .fx-card .dot { position:absolute; right:calc(12px*var(--s)); top:calc(12px*var(--s)); width:calc(14px*var(--s)); height:calc(14px*var(--s)); border-radius:50%; background:#f0187a; box-shadow:0 0 0 calc(3px*var(--s)) #fff; }
+  #fx .fx-foot { position:absolute; right:calc(80px*var(--s)); bottom:calc(24px*var(--s)); color:#fff; font-size:calc(24px*var(--s)); display:flex; align-items:center; gap:calc(16px*var(--s)); text-shadow:0 1px 2px rgba(0,0,0,.15); }
+  #fx .fx-foot i { display:inline-block; width:calc(13px*var(--s)); height:calc(13px*var(--s)); background:#fff; margin-right:calc(4px*var(--s)); box-shadow:0 1px 2px rgba(0,0,0,.18); }
+  #fx .fx-hint { position:absolute; left:calc(80px*var(--s)); bottom:calc(28px*var(--s)); color:#8a8f99; font-size:calc(15px*var(--s)); }
   #pc-only { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(15,16,20,.94); color:#fff; text-align:center; padding:24px; }
   #pc-only[hidden] { display:none; }
   #pc-only .box { max-width:420px; font-size:15px; line-height:1.6; }
@@ -205,6 +261,7 @@
 </script>
 </head>
 <body>
+<div id="loader"><div class="ld-box"><div class="ld-spin"></div><div class="ld-t" id="ld-t">불러오는 중…</div><div class="ld-s" id="ld-s"></div><div class="ld-bar"><i id="ld-bar"></i></div><div class="ld-hint" id="ld-hint"></div><button id="ld-btn" hidden></button></div></div>
 <div id="app">
   <aside id="panel">
     <h1>OverField GLB 뷰어</h1>
@@ -2430,6 +2487,46 @@ const WEB = (() => {
   if (!a) return null;
   return { assets: a.endsWith('/') ? a : a + '/', ver: Q.get('v') ?? WEB_CFG.ver, dev: Q.has('dev') };
 })();
+/* ---- v31 로딩 화면: ldShow(제목, 안내, {dim, music}) / ldText / ldHide / ldError, withLoader(제목, 작업) ---- */
+const LD = { on: true, err: false, mt: 0 };          // HTML 에서 처음부터 보이는 상태로 시작
+function ldShow(title, hint = '', { dim = true, music = false } = {}) {
+  const L = $('loader'); LD.on = true; LD.err = false;
+  L.hidden = false; L.classList.remove('out', 'err'); L.classList.toggle('dim', dim);
+  $('ld-t').textContent = title; $('ld-hint').textContent = hint; $('ld-s').textContent = ''; $('ld-bar').style.width = '0'; $('ld-btn').hidden = true;
+  clearTimeout(LD.mt); if (music) { const q = BGM.seq; LD.mt = setTimeout(() => { if (LD.on && !LD.err && BGM.seq === q) bgmScene('loading'); }, 600); }   // 잠깐 지나가는 로딩엔 음악을 안 바꿈 (그 사이 장면이 정해졌으면 그대로)
+}
+function ldText(t) { if (LD.on && !LD.err) $('ld-t').textContent = t; }
+function ldHide() {
+  if (!LD.on || LD.err) return; LD.on = false; clearTimeout(LD.mt);
+  const L = $('loader'); L.classList.add('out'); setTimeout(() => { if (!LD.on) L.hidden = true; }, 400);
+}
+function ldError(title, msg, btn, fn) {
+  ldShow(title, msg || ''); LD.err = true; $('loader').classList.add('err');
+  const b = $('ld-btn'); b.hidden = !btn; b.textContent = btn || ''; b.onclick = () => { LD.err = false; ldHide(); fn?.(); };
+}
+/** 네트워크가 잠잠해질 때까지(quiet ms 동안 요청 없음) 기다림 */
+function netIdle(quiet = 350, max = 30000) {
+  const N = OF.NET, t0 = performance.now(); let since = t0;
+  return new Promise(res => { (function chk() {
+    if (N.busy > 0 || N.queue.length) since = performance.now();
+    if (performance.now() - since >= quiet || performance.now() - t0 > max) return res();
+    setTimeout(chk, 80);
+  })(); });
+}
+const frames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+/** 작업이 delay ms 넘게 걸리면 로딩 화면을 띄우고, 끝나면 남은 내려받기까지 기다렸다 걷음 */
+async function withLoader(title, fn, { hint = '', music = false, delay = 120 } = {}) {
+  let shown = false, t = 0;
+  if (!delay) { shown = true; ldShow(title, hint, { music }); } else t = setTimeout(() => { shown = true; ldShow(title, hint, { music }); }, delay);
+  try { return await fn(); }
+  finally { clearTimeout(t); if (shown) { await netIdle(); await frames(2); ldHide(); } }
+}
+OF.NET.addEventListener('progress', e => {
+  if (!LD.on || LD.err) return; const d = e.detail, mb = x => (x / 1048576).toFixed(1);
+  $('ld-s').textContent = d.files ? `${mb(d.loaded)} / ${mb(d.total)} MB · 남은 파일 ${d.files}` : '';
+  $('ld-bar').style.width = d.total ? Math.min(100, d.loaded / d.total * 100) + '%' : '0';
+});
+if (!WEB) { LD.on = false; $('loader').hidden = true; }           // 폴더 열기(로컬) 모드는 예전처럼
 if (WEB) {
   document.body.classList.add('web'); if (WEB.dev) document.body.classList.add('web-dev');
   $('open-overlay').innerHTML = '<div style="font-size:16px">불러오는 중…</div><div class="hint">처음 접속하면 피팅룸에 약 70MB를 내려받습니다</div>';
@@ -2440,11 +2537,12 @@ async function autoBoot() {
     if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {   // 터치만 있는 기기: PC 전용 안내 후 원하면 진행
       $('pc-only').hidden = false; await new Promise(r => { $('pc-only-go').onclick = r; }); $('pc-only').hidden = true;
     }
-    try { await start(new OF.sources.HttpSource(WEB.assets, WEB.ver)); }
-    catch (e) {
-      console.error(e); $('open-overlay').hidden = false;
-      $('open-overlay').innerHTML = `<div style="font-size:16px">에셋을 불러오지 못했습니다</div><div class="hint">${String(e.message).replace(/</g, '&lt;')}<br>잠시 후 새로고침해 보세요.</div>`;
-    }
+    ldShow('불러오는 중…', '처음 접속하면 약 70MB를 내려받습니다', { dim: false, music: true });
+    try {
+      await start(new OF.sources.HttpSource(WEB.assets, WEB.ver));
+      await GM.boot; await netIdle(); await frames(2);     // 피팅룸 배경·캐릭터·아이템 아이콘까지 받은 뒤 걷음
+      ldHide();
+    } catch (e) { console.error(e); ldError('에셋을 불러오지 못했습니다', e.message + '\n잠시 후 다시 시도해 보세요.', '새로고침', () => location.reload()); }
     return;
   }
   if (location.protocol.startsWith('http')) { try { await start(new OF.sources.HttpSource()); } catch (e) { viewer.status('폴더를 선택하세요'); } }
@@ -2538,6 +2636,7 @@ async function frEnter() {
   dragScroll($('fr-grid')); dragScroll($('fr-sites'), 'x'); dragScroll($('fr-charlist'));
   frPose(true); viewer.controls.enabled = false;
   try { await viewer.setEnvironment('fitting_room'); } catch (e) { frToast('피팅룸 배경을 읽지 못했습니다'); console.warn(e); }
+  if (FR.on) bgmScene('fitting');
 }
 async function frExit() {
   if (FR.mode === 'dye') frDyeClose(false);
@@ -2804,13 +2903,56 @@ function hsv2hex(h, s, v) {
 }
 
 /* 프론티어(캐릭터) / 상점(→ 동작 선택으로 대체) : 개발 패널의 select 를 그대로 조작 */
-$('fr-explorer').onclick = () => {
+/* ======================= v31 프론티어 선택: 게임 '探索员选择' 카드 화면 =======================
+   ui/cards/cards.json : 캐릭터ID → { art: 가로 카드 그림(WebP, 게임 UI_character_NN_changtiao_01), color: 테마 색(Character 설정표) }
+   그림이 없는 캐릭터는 테마 색 카드. 예전 목록 팝업(fr-pop-char)은 쓰지 않음 */
+const FX = { cards: null, urls: new Map() };
+function fxLayout() { $('fx').style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
+addEventListener('resize', () => { if (!$('fx').hidden) fxLayout(); });
+const fxSplit = label => { const k = String(label).match(/^Character_(\d+)$/); if (k) return { ko: k[1] === '01' ? '주인공' : '미공개', en: 'CHARACTER ' + k[1], ex: '' };
+  const m = String(label).match(/^(.*?)\s*\(([^)]*)\)\s*(.*)$/); return m ? { ko: m[1], en: m[2], ex: m[3] } : { ko: String(label), en: '', ex: '' }; };
+function fxAccent(hex) {                    // 너무 밝은 테마 색은 띠·테두리가 안 보여서 어둡게
+  if (!hex) return '#ff8a3d';
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  if ((0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.78) return hex;
+  return `rgb(${r * 0.6 | 0},${g * 0.6 | 0},${b * 0.6 | 0})`;
+}
+const fxArt = f => { if (!FX.urls.has(f)) FX.urls.set(f, viewer.source.read('ui/cards/' + f).then(b => URL.createObjectURL(new Blob([b], { type: 'image/webp' })))); return FX.urls.get(f); };
+async function fxOpen() {
+  if (!FX.cards) { try { FX.cards = await viewer.source.readJSON('ui/cards/cards.json'); } catch (e) { FX.cards = {}; console.warn('ui/cards/cards.json 없음', e); } }
+  const cur = $('sel-char').value, info = m => FX.cards[String(m.char_id)] || {};
+  const list = ui.models.filter(m => m.group === '캐릭터')
+    .sort((a, b) => (!!info(b).art - !!info(a).art) || ((a.char_id || 9e9) - (b.char_id || 9e9)) || a.key.localeCompare(b.key));
+  $('fx-grid').replaceChildren(...list.map(m => {
+    const c = info(m), n = fxSplit(m.label), el = document.createElement('div');
+    el.className = 'fx-card' + (c.art ? '' : ' noart') + (m.key === cur ? ' on' : '') + (n.ko.length > 3 ? ' long' : '');
+    el.style.setProperty('--ac', fxAccent(c.color)); if (c.color) el.style.setProperty('--tc', c.color);
+    el.innerHTML = '<div class="art"></div><div class="wash"></div><i class="bar"></i><div class="nm"></div><div class="en"></div><div class="ex"></div>' + (m.key === cur ? '<b class="dot"></b>' : '');
+    el.querySelector('.nm').textContent = n.ko; el.querySelector('.en').textContent = n.en.toUpperCase(); el.querySelector('.ex').textContent = n.ex;
+    el.title = m.label;
+    if (c.art) fxArt(c.art).then(u => { el.querySelector('.art').style.backgroundImage = `url(${u})`; }).catch(() => el.classList.add('noart'));
+    el.onclick = () => {
+      fxClose(); if (m.key === $('sel-char').value) return;
+      $('sel-char').value = m.key; withLoader('프론티어 바꾸는 중…', () => onChar());
+    };
+    return el;
+  }));
+  fxLayout(); $('fx').hidden = false; $('fr-pop-shop').hidden = true;
+  dragScroll($('fx-grid'), 'x');
+  const on = $('fx-grid').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function fxClose() { $('fx').hidden = true; }
+$('fx-back').onclick = fxClose;
+$('fx-grid').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('fx-grid').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fx').hidden) { e.preventDefault(); fxClose(); } });
+$('fr-explorer').onclick = fxOpen;
+$('fr-explorer-old').onclick = () => {
   const p = $('fr-pop-char'); if (!p.hidden) { p.hidden = true; return; }
   const sel = $('sel-char');
   $('fr-charlist').replaceChildren(...[...sel.querySelectorAll('option')].filter(o => o.parentElement.label === '캐릭터' || o.parentElement.tagName === 'SELECT').map(o => {
     const b = document.createElement('button'); b.textContent = o.textContent.replace(/\s*\(.*\)$/, ''); b.title = o.textContent;
     if (o.value === sel.value) b.className = 'on';
-    b.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); p.hidden = true; };
+    b.onclick = () => { p.hidden = true; sel.value = o.value; withLoader('프론티어 바꾸는 중…', () => onChar()); };
     return b;
   }));
   p.hidden = false; $('fr-pop-shop').hidden = true;
@@ -2840,19 +2982,19 @@ document.querySelectorAll('#fr .plan').forEach(b => {
   };
   b.oncontextmenu = e => { e.preventDefault(); frSave(b.dataset.k); };
 });
-$('fr-close').onclick = () => FR.mode === 'dye' ? frDyeClose(false) : frExit();
+$('fr-close').onclick = () => FR.mode === 'dye' ? frDyeClose(false) : (GM.home === 'game' ? frGoField() : frExit());
 $('btn-fr').onclick = frEnter;
 addEventListener('keydown', e => { if (e.key === 'Escape' && FR.on && FR.mode === 'dye' && document.activeElement !== $('fr-hex')) frDyeClose(false); });
 viewer.addEventListener('catalog', () => { let m = null; try { m = localStorage.getItem('of-ui-mode'); } catch (e) { }
   // v29: 기본 화면 = 맵(인게임). 'dev' 로 저장돼 있으면 개발 패널, 'fr' 이면 피팅룸
-  if (WEB) { GM.home = 'game'; setTimeout(frEnter, 0); return; }          // v30 웹: 피팅룸으로 시작 → 탐사 나가기 / 닫기 = 맵
+  if (WEB) { GM.home = 'game'; GM.boot = new Promise(r => setTimeout(() => r(frEnter()), 0)); return; }   // v30 웹: 피팅룸으로 시작 → 탐사 나가기 / 닫기 = 맵
   if (m === 'fr') setTimeout(frEnter, 0); else if (m !== 'dev' || window.OF_FORCE_GAME) setTimeout(gmEnter, 0); else GM.home = 'dev'; });
 
 /* ======================= v29 인게임(맵) 화면 =======================
    기본 화면. 맵 = maps/home (로타 광장이 있는 주성 씬 전체). 캐릭터 바꾸기는 피팅룸(프론티어)에서.
    조작: WASD 이동 · Space 점프 · 왼쪽 Shift 또는 마우스 오른쪽 버튼 누르고 있기 = 달리기 · 마우스 왼쪽 드래그 = 시점 · 휠 = 거리 · ` = 개발 패널 */
 const MAP_NAME = 'home';
-function gmShowLoading(t) { const e = $('gm-loading'); if (!e) return; e.hidden = !t; if (t) e.textContent = t; }
+function gmShowLoading(t) { if (t && LD.on) { ldText(t); t = null; } const e = $('gm-loading'); if (!e) return; e.hidden = !t; if (t) e.textContent = t; }   // v31: 로딩 화면이 떠 있으면 그쪽에 표시
 async function gmEnter() {
   if (!viewer.source) return;
   GM.home = 'game'; try { localStorage.setItem('of-ui-mode', 'game'); } catch (e) { }
@@ -2860,7 +3002,7 @@ async function gmEnter() {
   if (!viewer.world) viewer.world = new OF.GameWorld(viewer);
   const W = viewer.world;
   if (!W.root) {
-    if (!GM.loading) GM.loading = W.load(MAP_NAME, (n, t) => gmShowLoading(`맵 불러오는 중… ${n} / ${t}`)).catch(e => { console.error(e); gmShowLoading('맵을 읽지 못했습니다: ' + e.message); throw e; });
+    if (!GM.loading) GM.loading = W.load(MAP_NAME, (n, t) => gmShowLoading(`맵 불러오는 중… ${n} / ${t}`)).catch(e => { console.error(e); GM.loading = null; ldError('맵을 읽지 못했습니다', e.message, '피팅룸으로 돌아가기', () => withLoader('피팅룸으로 가는 중…', () => frEnter())); throw e; });
     gmShowLoading('맵 불러오는 중…');
     try { await GM.loading; } catch (e) { return; }
     gmShowLoading('충돌 정보 정리 중…');
@@ -2868,7 +3010,7 @@ async function gmEnter() {
   while (!viewer.avatar) await new Promise(r => setTimeout(r, 100));
   if (FR.on || GM.home !== 'game') { gmShowLoading(null); return; }       // 기다리는 사이 다른 화면으로 감
   await gmPose();
-  W.enter(); gmBind(); gmShowLoading(null);
+  W.enter(); gmBind(); gmShowLoading(null); bgmScene('field');
   viewer.emit('stage', { vignette: { intensity: 0.35, smoothness: 0.3 } });   // 주성 Volume 비네트 0.35
 }
 function gmLeave() { if (document.pointerLockElement) document.exitPointerLock(); viewer.world?.exit(); document.body.classList.remove('gm-mode'); $('gm').hidden = true; viewer.emit('stage', null); viewer.resize(); requestAnimationFrame(() => viewer.resize()); }
@@ -2943,12 +3085,17 @@ addEventListener('keydown', async e => {
   if (viewer.world?.active) { gmLeave(); GM.home = 'dev'; try { localStorage.setItem('of-ui-mode', 'dev'); } catch (x) { } requestAnimationFrame(() => { viewer.frame(); viewer.controls.update(); }); }
   else gmEnter();
 });
-$('gm-fr').onclick = () => frEnter();
+$('gm-fr').onclick = () => withLoader('피팅룸으로 가는 중…', () => frEnter());
 $('gm-respawn').onclick = () => { viewer.world?.respawn(); };
 $('btn-game').onclick = () => gmEnter();
 
 /* v30 피팅룸 → 맵 '탐사 나가기' */
-$('fr-go').onclick = async () => { if (FR.mode === 'dye') return; GM.home = 'game'; await frExit(); if (viewer.world?.root) $('fr-go-sub').hidden = true; };
+async function frGoField() {
+  if (FR.mode === 'dye') return; GM.home = 'game'; const first = !viewer.world?.root;
+  await withLoader('필드로 나가는 중…', () => frExit(), { hint: first ? '처음 한 번은 맵을 내려받아요 (약 250MB)' : '', music: first, delay: first ? 0 : 120 });
+  if (viewer.world?.root) $('fr-go-sub').hidden = true;
+}
+$('fr-go').onclick = frGoField;
 
 /* v30 내려받기 표시 (HTTP 로 읽을 때만) */
 {
@@ -2960,58 +3107,110 @@ $('fr-go').onclick = async () => { if (FR.mode === 'dye') return; GM.home = 'gam
   });
 }
 
-/* ======================= v30 BGM 미니 플레이어 =======================
-   bgm/playlist.json(곡 목록)을 무작위 순서로 이어서 재생. 브라우저 자동재생 규칙 때문에 첫 클릭/키 입력 뒤에 시작.
-   HTTP 면 주소로 바로 스트리밍, 폴더 모드면 파일을 읽어 blob 으로. 켜기/끄기·음량은 브라우저에 기억 */
-const BGM = { list: [], order: [], i: -1, el: new Audio(), url: null, want: true, busy: false, err: 0 };
-try { const s = JSON.parse(localStorage.getItem('of-bgm') || '{}'); if (typeof s.vol === 'number') $('bgm-vol').value = s.vol; if (s.on === false) BGM.want = false; } catch (e) { }
+/* ======================= v31 BGM =======================
+   bgm/bgm_config.json : loading(로딩 화면, 반복) · fitting(피팅룸, 반복) · field(맵. 이 순서대로 돌고, 첫 곡 = 필드 첫 BGM)
+   피팅룸에서 ⏭ = 필드 곡으로 넘어가 이후 field 순서대로. 🔀 셔플 = field 목록 안에서 무작위.
+   설정 파일이 없거나 깨졌으면 playlist.json 전체를 field 로 씀. 브라우저 자동재생 규칙 때문에 첫 클릭/키 입력 뒤에 소리가 남 */
+const BGM = { all: [], byFile: new Map(), cfg: null, field: [], fi: -1, mode: null, scene: null, cur: null, el: new Audio(), url: null,
+              want: true, shuffle: false, unlocked: false, err: 0, fadeT: 0, gen: 0, seq: 0 };
+try { const s = JSON.parse(localStorage.getItem('of-bgm') || '{}'); if (typeof s.vol === 'number') $('bgm-vol').value = s.vol; if (s.on === false) BGM.want = false; BGM.shuffle = !!s.shuf; } catch (e) { }
 BGM.el.volume = +$('bgm-vol').value;
-const bgmSave = () => { try { localStorage.setItem('of-bgm', JSON.stringify({ vol: +$('bgm-vol').value, on: BGM.want })); } catch (e) { } };
-function bgmUi() { const p = BGM.el.paused; $('bgm-play').textContent = p ? '▶' : '⏸'; $('bgm-play').title = p ? '재생' : '일시정지'; }
-function bgmShuffle() {
-  const last = BGM.order[BGM.i], a = BGM.list.map((_, i) => i);
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
-  if (a.length > 1 && a[0] === last) [a[0], a[1]] = [a[1], a[0]];      // 한 바퀴 돌고 같은 곡이 바로 또 나오지 않게
-  BGM.order = a; BGM.i = -1;
+const bgmVol = () => +$('bgm-vol').value;
+const bgmSave = () => { try { localStorage.setItem('of-bgm', JSON.stringify({ vol: bgmVol(), on: BGM.want, shuf: BGM.shuffle })); } catch (e) { } };
+const bgmTitle = f => BGM.byFile.get(f)?.title || String(f).replace(/\.mp3$/i, '');
+function bgmUi() {
+  const p = BGM.el.paused; $('bgm-play').textContent = p ? '▶' : '⏸'; $('bgm-play').title = p ? '재생' : '일시정지';
+  $('bgm-shuf').classList.toggle('on', BGM.shuffle); $('bgm-shuf').title = BGM.shuffle ? '셔플 켜짐 (누르면 끄기)' : '셔플 (필드 곡 무작위 재생)';
+  $('bgm-next').title = BGM.mode === 'field' ? '다음 곡' : '필드 곡으로';
+  if (BGM.cur) $('bgm-title').textContent = (BGM.want && !BGM.unlocked && p ? '♪ 화면을 누르면 음악이 시작돼요 — ' : '♪ ') + bgmTitle(BGM.cur);
 }
-async function bgmNext() {
-  if (!BGM.list.length || BGM.busy) return; BGM.busy = true;
+async function bgmJson(path) {                 // 설정 파일은 고치고 다시 올리면 바로 반영되게, 캐시를 확인하며 읽음
+  const S = viewer.source;
+  if (S.url) { const r = await fetch(S.url(path), { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + path); return r.json(); }
+  return S.readJSON(path);
+}
+function bgmFade(to, ms) {
+  return new Promise(res => {
+    clearInterval(BGM.fadeT); const from = BGM.el.volume, t0 = performance.now();
+    BGM.fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); BGM.el.volume = from + (to - from) * k; if (k >= 1) { clearInterval(BGM.fadeT); res(); } }, 30);
+  });
+}
+function bgmTryPlay() {
+  if (!BGM.want || !BGM.el.src) return;
+  BGM.el.play().then(() => { BGM.unlocked = true; bgmUi(); }).catch(e => { if (e.name !== 'AbortError') bgmUi(); });
+}
+/** 곡 바꾸기 (지금 곡은 짧게 줄이고) */
+async function bgmPlay(file, loop) {
+  if (!file) return;
+  BGM.el.loop = !!loop;
+  if (BGM.cur === file && BGM.el.src) { if (BGM.el.paused) bgmTryPlay(); bgmUi(); return; }
+  const g = ++BGM.gen; BGM.cur = file; bgmUi();
+  $('bgm-title').title = BGM.byFile.get(file)?.orig || file;
+  if (!BGM.el.paused) { await bgmFade(0, 250); if (g !== BGM.gen) return; }
+  const S = viewer.source, path = 'bgm/' + file;
   try {
-    if (++BGM.i >= BGM.order.length) { bgmShuffle(); BGM.i = 0; }
-    const t = BGM.list[BGM.order[BGM.i]], S = viewer.source, path = 'bgm/' + t.file;
-    $('bgm-title').textContent = '♪ ' + t.title; $('bgm-title').title = `${t.title}\n${t.orig}`;
     if (BGM.url) { URL.revokeObjectURL(BGM.url); BGM.url = null; }
     if (S.url) BGM.el.src = S.url(path);
-    else { BGM.url = URL.createObjectURL(new Blob([await S.read(path)], { type: 'audio/mpeg' })); BGM.el.src = BGM.url; }
-    if (BGM.want) await BGM.el.play();
+    else { const u = URL.createObjectURL(new Blob([await S.read(path)], { type: 'audio/mpeg' })); if (g !== BGM.gen) { URL.revokeObjectURL(u); return; } BGM.url = u; BGM.el.src = u; }
+    clearInterval(BGM.fadeT); BGM.el.volume = bgmVol();
+    bgmTryPlay();
   } catch (e) { console.warn('BGM', e); }
-  finally { BGM.busy = false; bgmUi(); }
+  bgmUi();
 }
-BGM.el.addEventListener('ended', () => bgmNext());
+function bgmFieldNext() {
+  const n = BGM.field.length; if (!n) return;
+  if (BGM.shuffle && n > 1) { let i; do i = Math.random() * n | 0; while (i === BGM.fi); BGM.fi = i; }
+  else BGM.fi = (BGM.fi + 1) % n;
+  BGM.mode = 'field'; bgmPlay(BGM.field[BGM.fi], false);
+}
+function bgmResumeField() { if (BGM.fi < 0) bgmFieldNext(); else { BGM.mode = 'field'; bgmPlay(BGM.field[BGM.fi], false); } }
+/** 장면이 바뀔 때: 'loading' | 'fitting' | 'field' */
+function bgmScene(s) {
+  BGM.scene = s; BGM.seq++; if (!BGM.all.length) return;               // 목록을 읽은 뒤 bgmInit 이 마지막 장면으로 시작
+  if (s === 'loading') { if (BGM.cfg?.loading) { BGM.mode = 'loading'; bgmPlay(BGM.cfg.loading, true); } }
+  else if (s === 'fitting') { if (BGM.cfg?.fitting) { BGM.mode = 'fitting'; bgmPlay(BGM.cfg.fitting, true); } else if (BGM.mode !== 'field') bgmResumeField(); }
+  else if (s === 'field') { if (BGM.mode !== 'field') bgmResumeField(); }
+  bgmUi();
+}
+BGM.el.addEventListener('ended', () => { if (BGM.mode === 'field') bgmFieldNext(); });
 BGM.el.addEventListener('play', bgmUi); BGM.el.addEventListener('pause', bgmUi);
 BGM.el.addEventListener('playing', () => { BGM.err = 0; });
-BGM.el.addEventListener('error', () => { if (++BGM.err <= 3) setTimeout(bgmNext, 1500); });       // 곡을 못 읽으면 다음 곡 (연속 3번까지)
+BGM.el.addEventListener('error', () => { if (BGM.mode === 'field' && ++BGM.err <= 3) setTimeout(bgmFieldNext, 1500); });   // 못 읽으면 다음 곡 (연속 3번까지)
 $('bgm-play').onclick = e => {
-  e.currentTarget.blur(); BGM.want = BGM.el.paused || !BGM.el.src; bgmSave();
-  if (!BGM.el.src) bgmNext(); else if (BGM.want) BGM.el.play().catch(() => { }); else BGM.el.pause();
+  e.currentTarget.blur();
+  if (BGM.el.paused) { BGM.want = true; if (!BGM.el.src) bgmScene(BGM.scene || 'fitting'); else bgmTryPlay(); }
+  else { BGM.want = false; BGM.el.pause(); }
+  bgmSave(); bgmUi();
 };
-$('bgm-next').onclick = e => { e.currentTarget.blur(); BGM.want = true; bgmSave(); bgmNext(); };
-$('bgm-vol').oninput = () => { BGM.el.volume = +$('bgm-vol').value; bgmSave(); };
+$('bgm-next').onclick = e => { e.currentTarget.blur(); BGM.want = true; bgmSave(); if (BGM.mode === 'field') bgmFieldNext(); else bgmResumeField(); };
+$('bgm-shuf').onclick = e => { e.currentTarget.blur(); BGM.shuffle = !BGM.shuffle; bgmSave(); if (BGM.shuffle) { BGM.want = true; bgmFieldNext(); } bgmUi(); };
+$('bgm-vol').oninput = () => { clearInterval(BGM.fadeT); BGM.el.volume = bgmVol(); bgmSave(); };
 $('bgm-vol').onchange = () => $('bgm-vol').blur();         // 음량 막대에 포커스가 남으면 맵에서 WASD 가 안 먹음
-async function bgmInit() {
-  try { BGM.list = await viewer.source.readJSON('bgm/playlist.json'); } catch (e) { BGM.list = []; return; }   // 목록이 없으면 플레이어 숨김
-  if (!BGM.list.length) return;
-  $('bgm').hidden = false; bgmShuffle(); bgmUi();
-  if (!BGM.want) { $('bgm-title').textContent = '♪ BGM (꺼짐)'; return; }
-  $('bgm-title').textContent = '♪ 화면을 누르면 음악이 시작돼요';
-  const go = e => {
-    if (e.target?.closest?.('#bgm')) return;                // 플레이어 버튼은 자기 처리로
-    removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true);
-    if (!BGM.el.src && BGM.want) bgmNext();
+{ // 첫 클릭/키 입력 = 소리 허용
+  const unlock = e => {
+    if (e.target?.closest?.('#bgm')) return;
+    removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true);
+    if (!BGM.unlocked) bgmTryPlay();
   };
-  addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+  addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
 }
-viewer.addEventListener('catalog', () => { if (!BGM.list.length) bgmInit(); });
+async function bgmInit() {
+  try { BGM.all = await bgmJson('bgm/playlist.json'); } catch (e) { BGM.all = []; return; }  // 목록이 없으면 플레이어 숨김
+  if (!BGM.all.length) return;
+  for (const t of BGM.all) BGM.byFile.set(t.file, t);
+  const fileOf = x => typeof x === 'string' ? x : x?.file, bad = [];
+  const chk = f => { if (!f) return null; if (!BGM.byFile.has(f)) { bad.push(f); return null; } return f; };
+  try {
+    const c = await bgmJson('bgm/bgm_config.json');
+    BGM.cfg = { loading: chk(fileOf(c.loading)), fitting: chk(fileOf(c.fitting)) };
+    BGM.field = (c.field || []).map(fileOf).map(chk).filter(Boolean);
+    if (bad.length) console.warn('bgm_config.json: playlist.json 에 없는 파일 (건너뜀)', bad);
+  } catch (e) { console.warn('bgm_config.json 을 읽지 못함 → 전체 곡을 필드 목록으로', e); BGM.cfg = null; }
+  if (!BGM.field.length) BGM.field = BGM.all.map(t => t.file);
+  $('bgm').hidden = false;
+  bgmScene(BGM.scene || 'fitting');
+}
+viewer.addEventListener('catalog', () => { if (!BGM.all.length) bgmInit(); });
 
 await autoBoot();
 </script>
@@ -3062,7 +3261,7 @@ await autoBoot();
       <div class="tg" data-part="braid"><span>추가<br>헤어</span><i></i></div>
     </div>
     <div class="abs hatbtn dye" id="fr-hat"><img data-sp="hat" alt=""><span>모자 숨기기</span></div>
-    <div class="pop" id="fr-pop-char" hidden style="left:1170px;top:470px;width:470px"><h3>프론티어 선택</h3><div class="list" id="fr-charlist"></div></div>
+    <i id="fr-explorer-old" hidden></i><div class="pop" id="fr-pop-char" hidden style="left:1170px;top:470px;width:470px"><h3>프론티어 선택</h3><div class="list" id="fr-charlist"></div></div>
     <div class="pop" id="fr-pop-shop" hidden style="left:1150px;top:546px;width:420px"><h3>동작</h3><select id="fr-anim" style="width:100%"></select><div style="height:8px"></div><select id="fr-clip" style="width:100%"></select></div>
   </div>
   <!-- 오른쪽 아래: 프론티어/상점, 염색 방안, 코디 방안 / 염색 적용 -->
@@ -3079,8 +3278,18 @@ await autoBoot();
   </div>
   <div class="g" data-ax="C" data-ay="B"><div class="abs toast" id="fr-toast"></div></div>
 </div></div>
+<div id="fx" hidden>
+  <div class="fx-bg"></div>
+  <div class="fx-head"><button class="fx-back" id="fx-back" title="돌아가기 (Esc)">←</button><div class="fx-sep"></div>
+    <div class="fx-ico"><svg viewBox="0 0 50 50"><circle cx="25" cy="19" r="10" fill="#333"/><path d="M5 52c0-13 9-21 20-21s20 8 20 21z" fill="#333"/></svg></div>
+    <div class="fx-title"><b>프론티어 선택</b><small>FORMATION</small></div></div>
+  <div class="fx-conf">CONFIGURATION</div><div class="fx-line"></div>
+  <div class="fx-grid" id="fx-grid"></div>
+  <div class="fx-hint">카드를 누르면 바뀝니다 · 끌거나 휠로 넘기기 · Esc 돌아가기</div>
+  <div class="fx-foot"><span><i></i><i></i><i></i></span>FORMATION</div>
+</div>
 <div id="net" hidden></div>
-<div id="bgm" hidden><button id="bgm-play" title="재생">▶</button><button id="bgm-next" title="다음 곡 (무작위)">⏭</button><div class="t" id="bgm-title">♪ BGM</div><input type="range" id="bgm-vol" min="0" max="1" step="0.01" value="0.35" title="음량"></div>
+<div id="bgm" hidden><button id="bgm-play" title="재생">▶</button><button id="bgm-next" title="다음 곡">⏭</button><button id="bgm-shuf" title="셔플 (무작위 재생)">🔀</button><div class="t" id="bgm-title">♪ BGM</div><input type="range" id="bgm-vol" min="0" max="1" step="0.01" value="0.35" title="음량"></div>
 <div id="pc-only" hidden><div class="box"><b>PC 전용입니다</b><p>키보드·마우스 조작과 넉넉한 그래픽 메모리가 필요해서 휴대폰·태블릿에서는 제대로 동작하지 않을 수 있어요. (처음 접속 시 약 70MB, 맵은 추가로 약 250MB)</p><button id="pc-only-go">그래도 열어 보기</button></div></div>
 </body>
 </html>
