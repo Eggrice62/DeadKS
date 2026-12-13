@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OverField 피팅룸 v31</title>
+<title>OverField 피팅룸 v31.1</title>
 <!--
   OverField GLB 조합 뷰어 (단일 파일) v3
   - 구조:  [CORE] 렌더링·에셋·아바타(슬롯)·애니메이션·무기 부착  <script id="of-core">
@@ -181,6 +181,14 @@
   #fr .go:hover { filter:brightness(1.08); }
   #fr .go small { font-size:16px; font-weight:normal; opacity:.9; }
   #fr .go small[hidden] { display:none; }
+  #fr .go { overflow:hidden; }
+  #fr .go .pg { position:absolute; left:26px; right:26px; bottom:7px; height:6px; border-radius:3px; background:rgba(255,255,255,.35); overflow:hidden; display:none; }
+  #fr .go .pg b { display:block; height:100%; width:0; background:#fff; transition:width .25s; }
+  #fr .go.loading { cursor:progress; filter:saturate(.85); }
+  #fr .go.loading .pg { display:block; }
+  #fr .go.loading span, #fr .go.loading small { margin-bottom:6px; font-variant-numeric:tabular-nums; }
+  #fr .go.ready { animation:gopulse 1s ease-in-out infinite; }
+  @keyframes gopulse { 50% { filter:brightness(1.18); } }
   #net { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:40; background:rgba(20,22,28,.78); color:#fff; padding:4px 14px; border-radius:999px; font:12px "Malgun Gothic",system-ui,sans-serif; pointer-events:none; white-space:nowrap; }
   #net[hidden] { display:none; }
   #bgm { position:fixed; left:12px; bottom:12px; z-index:56; display:flex; align-items:center; gap:6px; padding:5px 10px 5px 6px; background:rgba(20,22,28,.72); color:#fff; border-radius:999px; font:12px "Malgun Gothic",system-ui,sans-serif; backdrop-filter:blur(4px); opacity:.8; transition:opacity .2s; }
@@ -422,7 +430,7 @@ class FileListSource extends Source {                  // <input webkitdirectory
 }
 /* v30: 네트워크 읽기 창구 — 동시 요청 수 제한(r2.dev 속도 제한 대비), 429·5xx·끊김 재시도, 내려받은 양 알림('progress' 이벤트) */
 const NET = new (class extends EventTarget {
-  constructor() { super(); this.max = 8; this.busy = 0; this.queue = []; this.live = new Set(); this.pend = false; this.dl = 0; this.dt = 0; }   // dl/dt = 이번 묶음에서 끝난 파일 합계
+  constructor() { super(); this.max = 8; this.busy = 0; this.queue = []; this.live = new Set(); this.pend = false; this.dl = 0; this.dt = 0; this.bytes = 0; }   // bytes = 지금까지 받은 총량(계속 늘어남)   // dl/dt = 이번 묶음에서 끝난 파일 합계
   async slot() { if (this.busy < this.max) { this.busy++; return; } await new Promise(r => this.queue.push(r)); }
   free() { const n = this.queue.shift(); if (n) n(); else this.busy--; }
   tick() {
@@ -442,9 +450,9 @@ const NET = new (class extends EventTarget {
         try { r = await fetch(url); } catch (e) { if (k >= 4) throw new Error(`네트워크 오류: ${label}`); }
         if (r && r.ok) {
           job.total = +r.headers.get('content-length') || 0;
-          if (!r.body) return await r.arrayBuffer();
+          if (!r.body) { const ab = await r.arrayBuffer(); this.bytes += ab.byteLength; return ab; }
           const rd = r.body.getReader(), parts = []; let n = 0;
-          for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; job.loaded = n; this.tick(); }
+          for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; this.bytes += value.length; job.loaded = n; this.tick(); }
           const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
           return out.buffer;
         }
@@ -3090,10 +3098,47 @@ $('gm-respawn').onclick = () => { viewer.world?.respawn(); };
 $('btn-game').onclick = () => gmEnter();
 
 /* v30 피팅룸 → 맵 '탐사 나가기' */
+/* v31.1 탐사: 맵을 처음 받을 때는 화면을 덮지 않고 피팅룸을 그대로 둔 채 버튼 안 진행 막대로 표시 → 다 받으면 맵으로.
+   진행률 최대치는 고정값(맵이 받는 파일 합계). 받는 동안에도 옷·캐릭터를 바꿀 수 있고, 염색·프론티어 화면이 열려 있으면 닫힐 때 나감 */
+const MAP_BYTES = 251300745;          // maps/home: home.gltf + bin + 텍스처 = 529개 파일 합계. 맵을 다시 만들면 이 값도 고칠 것
+const GO = { state: 'idle' };          // idle | loading | ready
+function goUi(t, sub, frac) {
+  $('fr-go-t').textContent = t; $('fr-go-sub').textContent = sub || ''; $('fr-go-sub').hidden = !sub;
+  if (frac != null) $('fr-go-bar').style.width = (frac * 100).toFixed(1) + '%';
+  $('fr-go').classList.toggle('loading', GO.state === 'loading'); $('fr-go').classList.toggle('ready', GO.state === 'ready');
+}
+const goCanLeave = () => FR.on && FR.mode === 'fit' && $('fx').hidden && !LD.on;
 async function frGoField() {
-  if (FR.mode === 'dye') return; GM.home = 'game'; const first = !viewer.world?.root;
-  await withLoader('필드로 나가는 중…', () => frExit(), { hint: first ? '처음 한 번은 맵을 내려받아요 (약 250MB)' : '', music: first, delay: first ? 0 : 120 });
-  if (viewer.world?.root) $('fr-go-sub').hidden = true;
+  if (FR.mode === 'dye' || GO.state === 'loading') return;       // 받는 중에 다시 눌러도 무시
+  GM.home = 'game';
+  if (!viewer.world?.root) { frPreloadMap(); return; }
+  GO.state = 'idle'; goUi('🧭 탐사 나가기', '');
+  await frExit();
+}
+async function frPreloadMap() {
+  if (!viewer.world) viewer.world = new OF.GameWorld(viewer);
+  const W = viewer.world, N = OF.NET, b0 = N.bytes, mb = x => Math.round(x / 1e6);
+  GO.state = 'loading'; goUi('필드 준비 중 0%', `0 / ${mb(MAP_BYTES)} MB`, 0);
+  const tick = () => {
+    if (GO.state !== 'loading') return;
+    const got = Math.max(0, N.bytes - b0), f = Math.min(0.99, got / MAP_BYTES);
+    goUi(`필드 준비 중 ${Math.floor(f * 100)}%`, `${mb(Math.min(got, MAP_BYTES))} / ${mb(MAP_BYTES)} MB`, f);
+  };
+  N.addEventListener('progress', tick);
+  try {
+    if (!GM.loading) GM.loading = W.load(MAP_NAME).catch(e => { GM.loading = null; throw e; });
+    await GM.loading;
+    GO.state = 'ready'; goUi('🧭 탐사 나가기', '준비 완료', 1);
+  } catch (e) {
+    console.error(e); GO.state = 'idle'; goUi('🧭 다시 시도', '맵을 받지 못했어요', 0); frToast('맵을 읽지 못했습니다: ' + e.message); return;
+  } finally { N.removeEventListener('progress', tick); }
+  const leave = async () => {
+    if (GO.state !== 'ready' || !FR.on || GM.home !== 'game') return;   // 그 사이 피팅룸을 떠났으면 다음에 버튼 누를 때 바로 나감
+    if (!goCanLeave()) { setTimeout(leave, 500); return; }
+    GO.state = 'idle'; goUi('🧭 탐사 나가기', '');
+    await frExit();
+  };
+  leave();
 }
 $('fr-go').onclick = frGoField;
 
@@ -3274,7 +3319,7 @@ await autoBoot();
     <div class="abs plans fit" id="fr-plans"><div class="plan" data-k="I">I</div><div class="plan" data-k="II">II</div><div class="plan" data-k="III">III</div></div>
     <div class="abs dyego dye" id="fr-dyego">염색 적용</div>
     <div class="abs dyereset dye" id="fr-dyereset">이 아이템 전부 원래 색으로</div>
-    <div class="abs go fit" id="fr-go" title="맵으로 나가서 돌아다니기 (처음 한 번 약 250MB를 내려받습니다)"><span>🧭 탐사 나가기</span><small id="fr-go-sub">맵 약 250MB</small></div>
+    <div class="abs go fit" id="fr-go" title="맵으로 나가서 돌아다니기 (처음 한 번 약 251MB를 내려받습니다. 받는 동안 피팅룸은 그대로 쓸 수 있어요)"><span id="fr-go-t">🧭 탐사 나가기</span><small id="fr-go-sub">맵 약 251MB</small><i class="pg"><b id="fr-go-bar"></b></i></div>
   </div>
   <div class="g" data-ax="C" data-ay="B"><div class="abs toast" id="fr-toast"></div></div>
 </div></div>
